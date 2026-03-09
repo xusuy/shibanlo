@@ -6,6 +6,7 @@ interface TaskStore {
   addTask: (text: string) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
+  moveTask: (fromIndex: number, toIndex: number) => void;
 }
 
 export const useTaskStore = create<TaskStore>((set) => ({
@@ -32,4 +33,11 @@ export const useTaskStore = create<TaskStore>((set) => ({
     set((state) => ({
       tasks: state.tasks.filter((task) => task.id !== id),
     })),
+  moveTask: (fromIndex: number, toIndex: number) =>
+    set((state) => {
+      const newTasks = [...state.tasks];
+      const [removed] = newTasks.splice(fromIndex, 1);
+      newTasks.splice(toIndex, 0, removed);
+      return { tasks: newTasks };
+    }),
 }));
