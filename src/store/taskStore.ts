@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import { Task } from '../types';
+import { Task, Category, Priority } from '../types';
 
 interface TaskStore {
   tasks: Task[];
-  addTask: (text: string) => void;
+  addTask: (text: string, priority?: Priority, category?: Category) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
   moveTask: (fromIndex: number, toIndex: number) => void;
@@ -11,7 +11,7 @@ interface TaskStore {
 
 export const useTaskStore = create<TaskStore>((set) => ({
   tasks: [],
-  addTask: (text: string) =>
+  addTask: (text: string, priority?: Priority, category?: Category) =>
     set((state) => ({
       tasks: [
         ...state.tasks,
@@ -20,6 +20,8 @@ export const useTaskStore = create<TaskStore>((set) => ({
           text,
           completed: false,
           createdAt: new Date(),
+          priority,
+          category,
         },
       ],
     })),
