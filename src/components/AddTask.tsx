@@ -1,6 +1,7 @@
-import { useState, KeyboardEvent } from 'react';
+import { useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useTaskStore } from '../store/taskStore';
-import { Category, Priority } from '../types';
+import type { Category, Priority } from '../types';
 
 const categories: { value: Category; label: string }[] = [
   { value: 'work', label: '工作' },

@@ -1,22 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Task, Priority, Category } from '../types';
+import { motion } from 'framer-motion';
+import type { Task } from '../types';
 import { useTaskStore } from '../store/taskStore';
 import { useCompleteSound } from '../hooks/useCompleteSound';
-
-const priorityConfig: Record<Priority, { label: string; bg: string; text: string }> = {
-  low: { label: '低', bg: 'bg-gray-100', text: 'text-gray-600' },
-  medium: { label: '中', bg: 'bg-yellow-100', text: 'text-yellow-700' },
-  high: { label: '高', bg: 'bg-red-100', text: 'text-red-700' },
-};
-
-const categoryConfig: Record<Category, { label: string; bg: string; text: string }> = {
-  work: { label: '工作', bg: 'bg-blue-100', text: 'text-blue-700' },
-  personal: { label: '个人', bg: 'bg-purple-100', text: 'text-purple-700' },
-  other: { label: '其他', bg: 'bg-gray-100', text: 'text-gray-600' },
-};
 
 interface TaskItemProps {
   task: Task;
@@ -113,7 +101,7 @@ export function TaskItem({ task }: TaskItemProps) {
         transition={{ duration: 0.2 }}
       >
         {task.text}
-      </span>
+      </motion.span>
       <button
         onClick={() => deleteTask(task.id)}
         className="opacity-0 group-hover:opacity-100 px-3 py-1 text-sm text-red-500 hover:bg-red-50 rounded transition-all"
