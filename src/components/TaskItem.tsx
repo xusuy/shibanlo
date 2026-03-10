@@ -10,13 +10,24 @@ interface TaskItemProps {
   task: Task;
 }
 
+const priorityConfig: Record<string, { label: string; bg: string; text: string }> = {
+  low: { label: '低', bg: 'bg-green-100', text: 'text-green-600' },
+  medium: { label: '中', bg: 'bg-yellow-100', text: 'text-yellow-600' },
+  high: { label: '高', bg: 'bg-red-100', text: 'text-red-600' },
+};
+
+const categoryConfig: Record<string, { label: string; emoji: string }> = {
+  work: { label: '工作', emoji: '💼' },
+  personal: { label: '个人', emoji: '🏠' },
+  other: { label: '其他', emoji: '📌' },
+};
+
 export function TaskItem({ task }: TaskItemProps) {
   const toggleTask = useTaskStore((state) => state.toggleTask);
   const deleteTask = useTaskStore((state) => state.deleteTask);
   const { playCompleteSound } = useCompleteSound();
   const [justCompleted, setJustCompleted] = useState(false);
 
-  // 监听完成状态变化，触发动画和音效
   useEffect(() => {
     if (task.completed) {
       setJustCompleted(true);
@@ -40,74 +51,71 @@ export function TaskItem({ task }: TaskItemProps) {
     transition,
   };
 
-  // 完成时的动画变体
-  const completeVariants = {
-    idle: { scale: 1, backgroundColor: 'rgba(255, 255, 255, 1)' },
-    completed: {
-      scale: [1, 1.02, 1],
-      backgroundColor: ['rgba(255, 255, 255, 1)', 'rgba(34, 197, 94, 0.1)', 'rgba(255, 255, 255, 1)'],
-      transition: { duration: 0.4, times: [0, 0.5, 1] },
-    },
-  };
-
   return (
     <motion.div
       ref={setNodeRef}
       style={style}
       layout
-      initial={{ opacity: 0, y: -10 }}
-      animate={
-        justCompleted
-          ? { opacity: 1, y: 0, scale: [1, 1.02, 1] }
-          : { opacity: 1, y: 0 }
-      }
-      exit={{ opacity: 0, y: -10, scale: 0.8 }}
-      variants={completeVariants}
-      custom={task.completed}
-      className={`flex items-center gap-3 p-4 bg-white rounded-lg border border-gray-100 hover:border-gray-200 transition-colors group ${
-        isDragging ? 'opacity-50 shadow-lg ring-2 ring-blue-400' : ''
-      } ${task.completed ? 'border-green-200' : ''}`}
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 20 }}
+      whileHover={{ scale: 1.01 }}
+      className={`flex items-center gap-3 p-4 backdrop-blur-md bg-white/40 rounded-xl border border-white/30 hover:border-white/50 transition-all group ${
+        isDragging ? 'opacity-80 shadow-2xl ring-2 ring-pink-400 scale-105' : 'shadow-lg'
+      } ${task.completed ? 'bg-green-50/50 border-green-200/30' : ''}`}
     >
+      {/* 拖拽手柄 */}
       <button
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing p-1 text-gray-300 hover:text-gray-500 transition-colors"
+        className="cursor-grab active:cursor-grabbing p-2 text-white/40 hover:text-white/70 transition-colors"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-5 w-5"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
+        <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
           <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14z" />
         </svg>
       </button>
+      
+      {/* 复选框 */}
       <motion.input
         type="checkbox"
         checked={task.completed}
         onChange={() => toggleTask(task.id)}
-        className="w-5 h-5 rounded border-gray-300 text-green-500 focus:ring-green-400 cursor-pointer"
+        className="w-6 h-6 rounded-xl border-2 border-white/50 text-green-500 focus:ring-pink-400 cursor-pointer bg-white/20"
         whileTap={{ scale: 0.8 }}
       />
+      
+      {/* 任务内容 */}
       <motion.span
-        className={`flex-1 text-gray-700 ${
-          task.completed ? 'line-through text-gray-400' : ''
+        className={`flex-1 text-white font-medium ${
+          task.completed ? 'line-through text-white/50' : ''
         }`}
-        animate={
-          task.completed
-            ? { opacity: 0.7 }
-            : { opacity: 1 }
-        }
-        transition={{ duration: 0.2 }}
       >
         {task.text}
       </motion.span>
-      <button
+      
+      {/* 优先级标签 */}
+      {task.priority && (
+        <span className={`px-3 py-1 rounded-full text-xs font-bold ${priorityConfig[task.priority]?.bg} ${priorityConfig[task.priority]?.text}`}>
+          {priorityConfig[task.priority]?.label}
+        </span>
+      )}
+      
+      {/* 分类标签 */}
+      {task.category && (
+        <span className="text-lg" title={categoryConfig[task.category]?.label}>
+          {categoryConfig[task.category]?.emoji}
+        </span>
+      )}
+      
+      {/* 删除按钮 */}
+      <motion.button
         onClick={() => deleteTask(task.id)}
-        className="opacity-0 group-hover:opacity-100 px-3 py-1 text-sm text-red-500 hover:bg-red-50 rounded transition-all"
+        className="opacity-0 group-hover:opacity-100 px-4 py-2 text-sm font-bold text-red-400 hover:text-white hover:bg-red-500 rounded-full transition-all"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
       >
-        删除
-      </button>
+        🗑️
+      </motion.button>
     </motion.div>
   );
 }

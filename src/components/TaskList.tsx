@@ -12,6 +12,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { motion } from 'framer-motion';
 import { useTaskStore } from '../store/taskStore';
 import { TaskItem } from './TaskItem';
 
@@ -38,28 +39,57 @@ export function TaskList() {
 
   if (tasks.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-400">
-        暂无任务，添加一个吧
-      </div>
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center py-16"
+      >
+        <div className="text-6xl mb-4">📝</div>
+        <p className="text-white/60 text-lg font-medium">暂无任务</p>
+        <p className="text-white/40 text-sm mt-2">添加一个任务开始吧</p>
+      </motion.div>
     );
   }
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 0.2 }}
     >
-      <SortableContext
-        items={tasks.map((task) => task.id)}
-        strategy={verticalListSortingStrategy}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
       >
-        <div className="space-y-2">
-          {tasks.map((task) => (
-            <TaskItem key={task.id} task={task} />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
+        <SortableContext
+          items={tasks.map((task) => task.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="space-y-3">
+            {tasks.map((task, index) => (
+              <motion.div
+                key={task.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <TaskItem task={task} />
+              </motion.div>
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+      
+      {/* 统计信息 */}
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="mt-6 text-center text-white/50 text-sm"
+      >
+        共 {tasks.length} 个任务 · {tasks.filter(t => t.completed).length} 已完成
+      </motion.div>
+    </motion.div>
   );
 }
